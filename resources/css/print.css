@@ -1,0 +1,82 @@
+/* ==========================================================================
+   SuperConnect Print Stylesheet (Slips, Queue Tickets & Printable Reports)
+   ========================================================================== */
+
+@media print {
+    @page {
+        margin: 12mm;
+    }
+
+    html,
+    body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 11pt;
+    }
+
+    /* Hide navigation chrome and non-printable controls */
+    .sc-sidebar,
+    .sc-topbar,
+    .sc-sidebar-backdrop,
+    .sc-toast-container,
+    .no-print,
+    .btn,
+    .pagination,
+    .sc-table-toolbar {
+        display: none !important;
+    }
+
+    .sc-app-shell,
+    .sc-main-wrapper,
+    .sc-main-content {
+        display: block !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+    }
+
+    .print-only {
+        display: block !important;
+    }
+
+    .sc-card,
+    .sc-stat-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        break-inside: avoid;
+    }
+
+    /* Slip formatting */
+    .sc-slip {
+        max-width: 100% !important;
+        width: 100%;
+        border: 1px solid #000000 !important;
+        border-radius: 0 !important;
+        padding: 10mm !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+    }
+
+    .sc-slip-token {
+        color: #000000 !important;
+    }
+
+    .sc-status-badge,
+    .sc-station-badge {
+        border: 1px solid #475569 !important;
+        color: #000000 !important;
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    table.sc-table {
+        border-collapse: collapse !important;
+    }
+
+    table.sc-table th,
+    table.sc-table td {
+        border: 1px solid #cbd5e1 !important;
+        color: #000000 !important;
+    }
+}
