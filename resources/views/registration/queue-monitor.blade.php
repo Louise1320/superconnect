@@ -1,17 +1,14 @@
-<x-layout title="Live Queue Monitor" page-title="Registration Live Queue Monitor">
+<x-layout title="Queue Monitor" page-title="Queue Monitor">
     <div
         data-sc-poll-url="{{ route('poll.registration-queue-monitor') }}"
         data-sc-poll-type="queue-monitor"
         data-sc-poll-interval="5000"
     >
-        <x-page-header
-            title="Live Queue Monitor"
-            subtitle="Tracks every active patient across clinic stations. Auto-refreshes every 5 seconds without page reload."
-        >
+        <x-page-header title="Live Queue Monitor">
             <x-slot:actions>
                 <span class="sc-poll-badge" data-sc-polled-at>
                     <i class="bi bi-broadcast" aria-hidden="true"></i>
-                    Auto-refresh (5s)
+                    Live &bull; 5s
                 </span>
                 <a href="{{ route('patients.index') }}" class="btn btn-outline-primary">
                     <i class="bi bi-search me-1" aria-hidden="true"></i>
@@ -38,10 +35,7 @@
             @endforeach
         </div>
 
-        <x-card
-            title="Active Patients in Clinic"
-            subtitle="Total active: {{ $visits->count() }} • Operational queue view only (no clinical notes displayed)"
-        >
+        <x-card title="Active Patients in Clinic">
             <x-slot:actions>
                 <span class="badge bg-light text-dark border">
                     Active: <strong data-sc-monitor-active-count>{{ $visits->count() }}</strong>

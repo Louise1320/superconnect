@@ -13,7 +13,7 @@
 
     <div class="row g-4">
         <div class="col-12 col-lg-5">
-            <x-card title="Encrypted Patient Details" subtitle="Decrypted only for authorized ABAC session">
+            <x-card title="Patient Details">
                 <dl class="row mb-0 small">
                     <dt class="col-sm-5 text-muted">Patient No.</dt>
                     <dd class="col-sm-7 fw-semibold">{{ $patient->patient_no }}</dd>
@@ -40,7 +40,7 @@
         </div>
 
         <div class="col-12 col-lg-7">
-            <x-card title="Queue New Visit" subtitle="Creates a shared Visit record starting at PhilHealth / YAKAP window" class="mb-4">
+            <x-card title="Queue New Visit" class="mb-4">
                 <form method="POST" action="{{ route('visits.store') }}" class="row g-3 align-items-end">
                     @csrf
                     <input type="hidden" name="patient_id" value="{{ $patient->id }}">

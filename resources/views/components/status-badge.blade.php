@@ -12,6 +12,7 @@
         'waiting' => ['sc-status-waiting', 'Waiting'],
         'in-progress' => ['sc-status-in-progress', 'In Progress'],
         'completed' => ['sc-status-completed', 'Completed'],
+        'eloped' => ['sc-status-eloped', 'Eloped'],
         'low-stock' => ['sc-status-low-stock', 'Low Stock'],
         'out-of-stock' => ['sc-status-out-of-stock', 'Out of Stock'],
         'near-expiry' => ['sc-status-near-expiry', 'Near Expiry'],

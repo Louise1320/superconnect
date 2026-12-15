@@ -1,4 +1,4 @@
-<x-layout title="Reference Data CRUD" page-title="Reference Data & Medicine Group Mapping">
+<x-layout title="Reference Catalog" page-title="Reference Catalog">
     <x-page-header title="Reference Data">
         <x-slot:actions>
             <a href="{{ route('admin.dashboard') }}" class="btn btn-light border">
@@ -156,7 +156,7 @@
     </x-card>
 
     {{-- 3. Medicines & Stock Thresholds CRUD --}}
-    <x-card title="Medicines &amp; Stock Thresholds">
+    <x-card title="Medicines & Stock Thresholds">
         <x-slot:actions>
             <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#add-ref-medicine-modal">
                 <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
@@ -277,7 +277,7 @@
         @endforeach
 
         {{-- Add Reference Medicine Modal --}}
-        <x-modal id="add-ref-medicine-modal" title="Add Medicine &amp; Stock Threshold">
+        <x-modal id="add-ref-medicine-modal" title="Add Medicine & Stock Threshold">
             <form method="POST" action="{{ route('admin.reference-data.medicines.store') }}">
                 @csrf
                 <x-form-input name="name" label="Medicine Name" placeholder="Azithromycin 500mg Tablet" required />

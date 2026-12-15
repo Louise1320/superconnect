@@ -1,8 +1,5 @@
-<x-layout title="Patient Directory" page-title="Registration — Patient Search &amp; Intake">
-    <x-page-header
-        title="Patient Search &amp; Registration"
-        subtitle="Search dummy patients across Digos City barangays or create a new profile and open a visit to PhilHealth/YAKAP."
-    >
+<x-layout title="Patient Directory" page-title="Patient Directory">
+    <x-page-header title="Patient Search & Registration">
         <x-slot:actions>
             <a href="{{ route('registration.queue-monitor') }}" class="btn btn-outline-primary">
                 <i class="bi bi-broadcast me-1" aria-hidden="true"></i>

@@ -1,4 +1,4 @@
-<x-layout title="Laboratory Requests" page-title="Laboratory Requests (Onsite &amp; External)">
+<x-layout title="Laboratory Requests" page-title="Laboratory Requests">
     <x-page-header title="Laboratory Requests">
         <x-slot:actions>
             <a href="{{ route('station.queue') }}" class="btn btn-outline-primary">

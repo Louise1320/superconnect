@@ -14,7 +14,9 @@
         font-size: 11pt;
     }
 
-    /* Hide navigation chrome and non-printable controls */
+    /* Hide navigation chrome, backdrops, and non-printable controls */
+    .sc-app-shell::before,
+    .sc-welcome-page::before,
     .sc-sidebar,
     .sc-topbar,
     .sc-sidebar-backdrop,

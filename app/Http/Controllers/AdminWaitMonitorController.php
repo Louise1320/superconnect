@@ -8,6 +8,7 @@ use App\Models\Visit;
 use App\Models\VisitStationLog;
 use App\Services\AbacService;
 use App\Services\AuditLogService;
+use App\Services\VisitWorkflowService;
 use Carbon\CarbonInterface;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -17,10 +18,13 @@ class AdminWaitMonitorController extends Controller
 {
     public function __construct(
         private readonly AuditLogService $auditLogService,
+        private readonly VisitWorkflowService $workflowService,
     ) {}
 
     public function index(Request $request): View
     {
+        $this->workflowService->closeExpiredVisits();
+
         $stationFilter = trim((string) $request->query('station', ''));
         if (! in_array($stationFilter, array_map(fn (Station $s): string => $s->value, Station::workflowStations()), true)) {
             $stationFilter = '';
@@ -92,6 +96,8 @@ class AdminWaitMonitorController extends Controller
             ], 403);
         }
 
+        $this->workflowService->closeExpiredVisits();
+
         $stationFilter = trim((string) $request->query('station', ''));
         if (! in_array($stationFilter, array_map(fn (Station $s): string => $s->value, Station::workflowStations()), true)) {
             $stationFilter = '';
@@ -121,7 +127,7 @@ class AdminWaitMonitorController extends Controller
                 'stationLogs' => fn ($q) => $q->orderBy('id'),
             ])
             ->where('current_station', '!=', Station::Completed->value)
-            ->where('status', '!=', VisitStatus::Completed->value)
+            ->whereIn('status', VisitStatus::activeValues())
             ->when($stationFilter !== '', fn ($q) => $q->where('current_station', $stationFilter))
             ->orderBy('queue_started_at')
             ->get();

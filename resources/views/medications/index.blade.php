@@ -128,7 +128,7 @@
 
     @if ($canManage)
         @push('modals')
-            <x-modal id="add-medication-modal" title="Add Medicine &amp; Initial Batch">
+            <x-modal id="add-medication-modal" title="Add Medicine & Initial Batch">
                 <form method="POST" action="{{ route('medications.store') }}">
                     @csrf
                     <x-form-input name="name" label="Medicine Name" required />

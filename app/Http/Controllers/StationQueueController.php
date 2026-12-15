@@ -7,6 +7,7 @@ use App\Enums\VisitStatus;
 use App\Models\Patient;
 use App\Models\Visit;
 use App\Services\AbacService;
+use App\Services\VisitWorkflowService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -14,9 +15,15 @@ use Illuminate\Support\Facades\Gate;
 
 class StationQueueController extends Controller
 {
+    public function __construct(
+        private readonly VisitWorkflowService $workflowService,
+    ) {}
+
     public function index(Request $request): View
     {
         Gate::authorize('viewAny', Visit::class);
+
+        $this->workflowService->closeExpiredVisits();
 
         $user = $request->user();
         $station = $user?->assignedStationEnum() ?? Station::Registration;
@@ -25,6 +32,7 @@ class StationQueueController extends Controller
         $visits = Visit::query()
             ->with('patient')
             ->where('current_station', $station->value)
+            ->whereIn('status', VisitStatus::activeValues())
             ->when($search !== '', function ($query) use ($search): void {
                 $query->where(function ($q) use ($search): void {
                     $q->where('visit_no', 'like', "%{$search}%")
@@ -76,11 +84,14 @@ class StationQueueController extends Controller
             ], 403);
         }
 
+        $this->workflowService->closeExpiredVisits();
+
         $station = $user->assignedStationEnum() ?? Station::Registration;
 
         $visits = Visit::query()
             ->with('patient')
             ->where('current_station', $station->value)
+            ->whereIn('status', VisitStatus::activeValues())
             ->orderByRaw("CASE WHEN status = 'in_progress' THEN 0 ELSE 1 END")
             ->orderBy('queue_started_at')
             ->limit(25)

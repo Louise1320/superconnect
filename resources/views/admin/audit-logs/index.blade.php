@@ -1,8 +1,5 @@
-<x-layout title="Audit Logs" page-title="Security &amp; Clinical Audit Trail">
-    <x-page-header
-        title="Audit Logs"
-        subtitle="Immutable trail of every record view, creation, update, station handoff, slip print, and ABAC access denial."
-    />
+<x-layout title="Audit Logs" page-title="Audit Logs">
+    <x-page-header title="Audit Logs" />
 
     <x-card title="Filter Audit Trail" class="mb-4">
         <form method="GET" action="{{ route('admin.audit-logs.index') }}" class="row g-3 align-items-end">

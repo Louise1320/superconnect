@@ -1,8 +1,5 @@
-<x-layout title="New Patient Intake" page-title="Register New Patient">
-    <x-page-header
-        title="Patient Registration"
-        subtitle="Creates an encrypted dummy patient record and optionally queues a shared Visit to PhilHealth / YAKAP."
-    >
+<x-layout title="New Patient" page-title="New Patient">
+    <x-page-header title="Patient Registration">
         <x-slot:actions>
             <a href="{{ route('patients.index') }}" class="btn btn-outline-secondary">
                 <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
@@ -11,7 +8,7 @@
         </x-slot:actions>
     </x-page-header>
 
-    <x-card title="Demographics &amp; Contact Information" subtitle="Sensitive fields (contact_no, address, philhealth_pin) use Laravel encrypted casts.">
+    <x-card title="Demographics & Contact">
         <form method="POST" action="{{ route('patients.store') }}">
             @csrf
 

@@ -65,6 +65,7 @@ Route::middleware(['auth'])->group(function () {
     Route::post('visits', [VisitWorkflowController::class, 'store'])->name('visits.store');
     Route::get('visits/{visit}', [VisitWorkflowController::class, 'show'])->name('visits.show');
     Route::patch('visits/{visit}/start', [VisitWorkflowController::class, 'start'])->name('visits.start');
+    Route::patch('visits/{visit}/eloped', [VisitWorkflowController::class, 'markEloped'])->name('visits.eloped');
     Route::patch('visits/{visit}/advance-registration', [VisitWorkflowController::class, 'advanceFromRegistration'])->name('visits.advance-registration');
     Route::patch('visits/{visit}/philhealth', [VisitWorkflowController::class, 'updatePhilhealth'])->name('visits.philhealth');
     Route::post('visits/{visit}/philhealth/transactions', [PhilhealthController::class, 'storeTransaction'])->name('visits.philhealth.transactions.store');

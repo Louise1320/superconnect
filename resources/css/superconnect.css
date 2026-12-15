@@ -67,6 +67,11 @@
     --sc-near-expiry-dot: #a855f7;
     --sc-near-expiry-border: #e9d5ff;
 
+    --sc-eloped-bg: #f1f5f9;
+    --sc-eloped-text: #475569;
+    --sc-eloped-dot: #64748b;
+    --sc-eloped-border: #cbd5e1;
+
     /* Semantic Feedback Tokens */
     --sc-info-bg: #e0f2fe;
     --sc-info-text: #075985;
@@ -107,7 +112,8 @@
     --sc-shadow-lg: 0 10px 24px rgba(15, 23, 42, 0.07);
 
     /* Font */
-    --sc-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --sc-font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --sc-font-display: 'Plus Jakarta Sans', 'DM Sans', sans-serif;
 
     /* Transitions */
     --sc-transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
@@ -140,6 +146,19 @@ body {
     color: var(--sc-text);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+h4,
+.sc-page-header-title,
+.sc-card-title,
+.sc-topbar-title,
+.sc-stat-value,
+.sc-welcome-heading,
+.sc-brand-name {
+    font-family: var(--sc-font-display);
 }
 
 /* ==========================================================================
@@ -276,9 +295,26 @@ body {
    App Shell: Collapsible Sidebar + Topbar + Content
    ========================================================================== */
 .sc-app-shell {
+    position: relative;
     display: flex;
     min-height: 100vh;
     background-color: var(--sc-bg);
+}
+
+.sc-app-shell::before {
+    content: '';
+    position: fixed;
+    inset: -24px;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+        linear-gradient(180deg, rgba(247, 248, 250, 0.54) 0%, rgba(240, 247, 244, 0.6) 100%),
+        url('/images/digos-super-health-center.jpg');
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    filter: blur(11px);
+    transform: scale(1.04);
 }
 
 .sc-sidebar {
@@ -287,8 +323,10 @@ body {
     left: 0;
     bottom: 0;
     width: var(--sc-sidebar-width);
-    background-color: var(--sc-sidebar-bg);
-    border-right: 1px solid var(--sc-sidebar-border);
+    background-color: rgba(255, 255, 255, 0.88);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    border-right: 1px solid rgba(229, 234, 238, 0.9);
     display: flex;
     flex-direction: column;
     z-index: 1040;
@@ -487,6 +525,8 @@ body {
 }
 
 .sc-main-wrapper {
+    position: relative;
+    z-index: 1;
     flex: 1;
     margin-left: var(--sc-sidebar-width);
     display: flex;
@@ -531,8 +571,10 @@ body {
     top: 0;
     z-index: 1020;
     height: var(--sc-topbar-height);
-    background-color: var(--sc-surface);
-    border-bottom: 1px solid var(--sc-border);
+    background-color: rgba(255, 255, 255, 0.84);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(229, 234, 238, 0.85);
     padding: 0 var(--sc-space-6);
     display: flex;
     align-items: center;
@@ -736,8 +778,10 @@ body {
    Card Component
    ========================================================================== */
 .sc-card {
-    background-color: var(--sc-surface);
-    border: 1px solid var(--sc-border);
+    background-color: rgba(255, 255, 255, 0.86);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.78);
     border-radius: var(--sc-radius);
     box-shadow: var(--sc-shadow);
     overflow: hidden;
@@ -745,8 +789,8 @@ body {
 
 .sc-card-header {
     padding: 1rem 1.35rem 0.75rem;
-    background-color: var(--sc-surface);
-    border-bottom: 1px solid #f1f4f6;
+    background-color: rgba(255, 255, 255, 0.45);
+    border-bottom: 1px solid rgba(229, 234, 238, 0.7);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -780,8 +824,10 @@ body {
    Stat Card Component
    ========================================================================== */
 .sc-stat-card {
-    background-color: var(--sc-surface);
-    border: 1px solid var(--sc-border);
+    background-color: rgba(255, 255, 255, 0.86);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.78);
     border-radius: 12px;
     box-shadow: var(--sc-shadow);
     padding: 1.05rem 1.2rem;
@@ -920,13 +966,13 @@ body {
    ========================================================================== */
 .sc-table-toolbar {
     padding: var(--sc-space-4) var(--sc-space-5);
-    border-bottom: 1px solid var(--sc-border);
+    border-bottom: 1px solid rgba(229, 234, 238, 0.7);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: var(--sc-space-3);
-    background-color: var(--sc-surface);
+    background-color: rgba(255, 255, 255, 0.4);
 }
 
 .sc-table-search {
@@ -936,11 +982,12 @@ body {
 }
 
 .sc-table {
+    --bs-table-bg: transparent;
     margin-bottom: 0;
 }
 
 .sc-table thead th {
-    background-color: var(--sc-surface-subtle);
+    background-color: rgba(248, 250, 251, 0.65);
     color: var(--sc-text-muted);
     font-size: 0.75rem;
     font-weight: 600;
@@ -1109,6 +1156,16 @@ body {
 
 .sc-status-near-expiry .sc-status-dot {
     background-color: var(--sc-near-expiry-dot);
+}
+
+.sc-status-eloped {
+    background-color: var(--sc-eloped-bg);
+    color: var(--sc-eloped-text);
+    border-color: var(--sc-eloped-border);
+}
+
+.sc-status-eloped .sc-status-dot {
+    background-color: var(--sc-eloped-dot);
 }
 
 .sc-station-badge {

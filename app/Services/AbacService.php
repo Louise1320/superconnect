@@ -205,7 +205,7 @@ class AbacService
             $hasActiveDoctorVisit = Visit::query()
                 ->where('patient_id', $visit->patient_id)
                 ->where('current_station', Station::Doctor->value)
-                ->where('status', '!=', VisitStatus::Completed->value)
+                ->whereIn('status', VisitStatus::activeValues())
                 ->exists();
 
             return $hasActiveDoctorVisit
@@ -225,13 +225,13 @@ class AbacService
         $visitStation = $visit->currentStationEnum();
         $visitStatus = $visit->statusEnum();
 
-        // Completed visits cannot be modified at any clinical station
-        if ($visitStation === Station::Completed || $visitStatus === VisitStatus::Completed) {
+        // Completed or Eloped visits cannot be modified at any clinical station
+        if ($visitStation === Station::Completed || $visitStatus->isTerminal()) {
             if ($action === 'print_slip' && $user->roleEnum() === UserRole::Registration) {
-                return AbacDecision::allow('Registration may reprint completed visit slip summary.');
+                return AbacDecision::allow('Registration may reprint closed visit slip summary.');
             }
 
-            return AbacDecision::deny('Visit is already completed and locked from clinical station edits.');
+            return AbacDecision::deny('Visit is already closed and locked from clinical station edits.');
         }
 
         // Core ABAC station lock: ONLY personnel at the visit's CURRENT station can view or update
@@ -281,7 +281,7 @@ class AbacService
         if ($userStation !== null) {
             $hasVisitAtStation = $patient->visits()
                 ->where('current_station', $userStation->value)
-                ->where('status', '!=', VisitStatus::Completed->value)
+                ->whereIn('status', VisitStatus::activeValues())
                 ->exists();
 
             if ($hasVisitAtStation) {
@@ -311,7 +311,7 @@ class AbacService
             return AbacDecision::deny('Consultation has no associated visit.');
         }
 
-        if ($visit->currentStationEnum() === Station::Doctor && $visit->statusEnum() !== VisitStatus::Completed) {
+        if ($visit->currentStationEnum() === Station::Doctor && ! $visit->statusEnum()->isTerminal()) {
             return AbacDecision::allow('Doctor authorized to view/update consultation at doctor station.');
         }
 
@@ -384,7 +384,7 @@ class AbacService
         }
 
         if (in_array($action, ['view', 'dispense', 'update'], true)) {
-            if ($userStation === Station::Pharmacy && $visitStation === Station::Pharmacy && $visit->statusEnum() !== VisitStatus::Completed) {
+            if ($userStation === Station::Pharmacy && $visitStation === Station::Pharmacy && ! $visit->statusEnum()->isTerminal()) {
                 return AbacDecision::allow('On-duty Pharmacist authorized while visit current_station is pharmacy.');
             }
 

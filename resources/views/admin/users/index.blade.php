@@ -1,8 +1,5 @@
-<x-layout title="Staff & Stations" page-title="Staff &amp; ABAC Station Access">
-    <x-page-header
-        title="Staff &amp; Station Assignments"
-        subtitle="Create staff accounts, activate or deactivate access, and assign role, station, duty status, and terminal IP locks."
-    >
+<x-layout title="Staff" page-title="Staff & Stations">
+    <x-page-header title="Staff & Stations">
         <x-slot:actions>
             <button
                 type="button"

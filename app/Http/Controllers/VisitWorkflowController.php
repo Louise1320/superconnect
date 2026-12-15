@@ -161,6 +161,24 @@ class VisitWorkflowController extends Controller
             ]);
     }
 
+    public function markEloped(Visit $visit): RedirectResponse
+    {
+        Gate::authorize('update', $visit);
+
+        $user = request()->user();
+        if ($user !== null) {
+            $this->workflowService->markEloped($visit, $user);
+        }
+
+        return redirect()
+            ->route('station.queue')
+            ->with('toast', [
+                'type' => 'warning',
+                'title' => 'Visit Marked Eloped',
+                'message' => "Visit {$visit->visit_no} has been closed as Eloped.",
+            ]);
+    }
+
     public function advanceFromRegistration(Visit $visit): RedirectResponse
     {
         Gate::authorize('advance', $visit);

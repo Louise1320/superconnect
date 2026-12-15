@@ -18,6 +18,7 @@ use App\Models\User;
 use App\Models\Visit;
 use App\Models\VisitStationLog;
 use App\Models\VitalSign;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -226,6 +227,104 @@ class VisitWorkflowService
         );
 
         return $visit;
+    }
+
+    /**
+     * Mark an active visit as Eloped (manual staff action or 24-hour expiration) and close open station logs.
+     */
+    public function markEloped(
+        Visit $visit,
+        ?User $actor = null,
+        ?string $reason = null,
+        ?CarbonInterface $closedAt = null,
+        string $auditAction = 'eloped',
+    ): Visit {
+        return DB::transaction(function () use ($visit, $actor, $reason, $closedAt, $auditAction): Visit {
+            $now = $closedAt ?? now();
+
+            $openLogs = VisitStationLog::query()
+                ->where('visit_id', $visit->id)
+                ->whereNull('completed_at')
+                ->get();
+
+            foreach ($openLogs as $openLog) {
+                $openLog->forceFill([
+                    'completed_at' => $now,
+                    'handled_by' => $actor?->id,
+                ])->save();
+            }
+
+            $visit->forceFill([
+                'status' => VisitStatus::Eloped->value,
+                'completed_at' => $now,
+            ]);
+            $dirty = $visit->getDirty();
+            $visit->save();
+
+            $this->auditLogService->log(
+                user: $actor,
+                action: $auditAction,
+                record: $visit,
+                decision: 'allow',
+                reason: $reason ?? "Visit {$visit->visit_no} marked as eloped at {$visit->current_station}.",
+                changes: $dirty,
+            );
+
+            return $visit;
+        });
+    }
+
+    /**
+     * Automatically stop and mark any active visit waiting beyond the 24-hour clinic limit as Eloped.
+     */
+    public function closeExpiredVisits(int $maxHours = 24): int
+    {
+        $cutoff = now()->subHours($maxHours);
+
+        $candidates = Visit::query()
+            ->with(['stationLogs' => fn ($q) => $q->whereNull('completed_at')->latest('id')])
+            ->whereIn('status', VisitStatus::activeValues())
+            ->where('current_station', '!=', Station::Completed->value)
+            ->where(function ($q) use ($cutoff): void {
+                $q->where('queue_started_at', '<=', $cutoff)
+                    ->orWhere(function ($q2) use ($cutoff): void {
+                        $q2->whereNull('queue_started_at')
+                            ->where('created_at', '<=', $cutoff);
+                    })
+                    ->orWhereHas('stationLogs', fn ($lq) => $lq->whereNull('completed_at')->where('received_at', '<=', $cutoff));
+            })
+            ->get();
+
+        $closedCount = 0;
+
+        foreach ($candidates as $visit) {
+            /** @var VisitStationLog|null $openLog */
+            $openLog = $visit->stationLogs->first();
+            $startedAt = ($openLog !== null ? $openLog->received_at : null)
+                ?? $visit->queue_started_at
+                ?? $visit->created_at;
+
+            if ($startedAt === null || $startedAt->gt($cutoff)) {
+                continue;
+            }
+
+            $cappedAt = $startedAt->copy()->addHours($maxHours);
+            if ($cappedAt->gt(now())) {
+                $cappedAt = now();
+            }
+
+            $this->markEloped(
+                visit: $visit,
+                actor: null,
+                reason: "Visit {$visit->visit_no} exceeded {$maxHours}-hour active limit and stopped automatically as eloped.",
+                closedAt: $cappedAt,
+                auditAction: 'auto_eloped',
+            );
+
+            $closedCount++;
+        }
+
+        return $closedCount;
     }
 
     public function advanceFromRegistration(Visit $visit, User $actor): Visit

@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Models\Visit;
 use App\Services\AuditLogService;
 use App\Services\DescriptiveAnalyticsService;
+use App\Services\VisitWorkflowService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
@@ -20,7 +21,10 @@ class DashboardController extends Controller
         Request $request,
         AuditLogService $auditLogService,
         DescriptiveAnalyticsService $analyticsService,
+        VisitWorkflowService $workflowService,
     ): View {
+        $workflowService->closeExpiredVisits();
+
         $user = $request->user();
         $role = $user?->roleEnum() ?? UserRole::Registration;
 
@@ -102,6 +106,7 @@ class DashboardController extends Controller
             ? Visit::query()
                 ->with('patient')
                 ->where('current_station', $station->value)
+                ->whereIn('status', VisitStatus::activeValues())
                 ->orderByRaw("CASE WHEN status = 'in_progress' THEN 0 ELSE 1 END")
                 ->orderBy('queue_started_at')
                 ->limit(8)

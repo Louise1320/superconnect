@@ -26,6 +26,16 @@
                     </button>
                 </form>
             @endif
+            @if (! $visit->statusEnum()->isTerminal())
+                <form method="POST" action="{{ route('visits.eloped', $visit) }}">
+                    @csrf
+                    @method('PATCH')
+                    <button type="submit" class="btn btn-outline-danger" onclick="return confirm('Mark this visit as eloped and stop wait tracking?')">
+                        <i class="bi bi-person-walking me-1" aria-hidden="true"></i>
+                        Mark Eloped
+                    </button>
+                </form>
+            @endif
             <a href="{{ route('visits.slip', $visit) }}" class="btn btn-outline-secondary">
                 <i class="bi bi-printer me-1" aria-hidden="true"></i>
                 System Slip
@@ -60,7 +70,7 @@
     <div class="row g-4">
         {{-- Left Column: Patient & Upstream Station Summary --}}
         <div class="col-12 col-lg-4">
-            <x-card title="Patient &amp; Visit Profile" class="mb-4">
+            <x-card title="Patient & Visit Profile" class="mb-4">
                 <dl class="row mb-0 small">
                     <dt class="col-5 text-muted">Patient Name</dt>
                     <dd class="col-7 fw-semibold">{{ $patient?->fullName() }}</dd>
@@ -92,7 +102,7 @@
             </x-card>
 
             @if ($vitals)
-                <x-card title="Vital Signs &amp; Assessment" class="mb-4">
+                <x-card title="Vital Signs & Assessment" class="mb-4">
                     <dl class="row mb-0 small">
                         <dt class="col-5 text-muted">BP / Pulse</dt>
                         <dd class="col-7 fw-semibold">{{ $vitals->bp }} &bull; {{ $vitals->pulse }}</dd>
@@ -424,7 +434,7 @@
                     </div>
                 </x-card>
 
-                <x-card title="Vital Signs &amp; Nurse Assessment">
+                <x-card title="Vital Signs & Nurse Assessment">
                     <form method="POST" action="{{ route('visits.nurse', $visit) }}">
                         @csrf
                         @method('PATCH')
@@ -542,7 +552,7 @@
                 </x-card>
 
                 {{-- Laboratory Requests & Encoded Results --}}
-                <x-card title="Laboratory Requests &amp; Results" class="mb-4">
+                <x-card title="Laboratory Requests & Results" class="mb-4">
                     <div data-sc-recent-labs="{{ json_encode($recentLabHistory ?? []) }}">
                         <div class="sc-alert sc-alert-warning mb-3 d-none" role="alert" data-sc-lab-duplicate-warning>
                             <i class="bi bi-exclamation-triangle-fill sc-alert-icon" aria-hidden="true"></i>

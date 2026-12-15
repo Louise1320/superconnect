@@ -1,8 +1,5 @@
-<x-layout title="Pharmacy Stock-In" page-title="Stock-In Medicine Batches">
-    <x-page-header
-        title="Stock-In Medicine Batch"
-        subtitle="Receive incoming pharmacy inventory with batch number, quantity, and expiry date for FEFO dispensing."
-    >
+<x-layout title="Stock-In" page-title="Stock-In Batches">
+    <x-page-header title="Stock-In Medicine Batch">
         <x-slot:actions>
             <a href="{{ route('medications.index') }}" class="btn btn-light border">
                 <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
@@ -13,7 +10,7 @@
 
     <div class="row g-4">
         <div class="col-12 col-lg-5">
-            <x-card title="Add Batch Stock-In" subtitle="Creates a new batch or adds quantity to an existing batch number">
+            <x-card title="Add Batch Stock-In">
                 <form method="POST" action="{{ route('medications.stock-in.store') }}">
                     @csrf
 
@@ -48,7 +45,7 @@
         </div>
 
         <div class="col-12 col-lg-7">
-            <x-card title="Current Batches (FEFO Order)" subtitle="Earliest-expiry batches are dispensed first">
+            <x-card title="Current Batches (FEFO Order)">
                 <div class="table-responsive">
                     <table class="table sc-table table-sm mb-0">
                         <thead>

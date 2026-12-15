@@ -9,6 +9,7 @@ use App\Models\Visit;
 use App\Models\VisitStationLog;
 use App\Services\AbacService;
 use App\Services\AuditLogService;
+use App\Services\VisitWorkflowService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -18,9 +19,15 @@ use Illuminate\Support\Facades\Gate;
 
 class RegistrationQueueMonitorController extends Controller
 {
+    public function __construct(
+        private readonly VisitWorkflowService $workflowService,
+    ) {}
+
     public function index(): View
     {
         Gate::authorize('viewAny', Visit::class);
+
+        $this->workflowService->closeExpiredVisits();
 
         $activeVisits = $this->activeVisitsQuery()->get();
 
@@ -71,6 +78,8 @@ class RegistrationQueueMonitorController extends Controller
             ], 403);
         }
 
+        $this->workflowService->closeExpiredVisits();
+
         $activeVisits = $this->activeVisitsQuery()->get();
 
         return response()->json([
@@ -93,7 +102,7 @@ class RegistrationQueueMonitorController extends Controller
                 'stationLogs' => fn ($q) => $q->whereNull('completed_at')->latest('id'),
             ])
             ->where('current_station', '!=', Station::Completed->value)
-            ->where('status', '!=', VisitStatus::Completed->value)
+            ->whereIn('status', VisitStatus::activeValues())
             ->orderBy('queue_started_at');
     }
 

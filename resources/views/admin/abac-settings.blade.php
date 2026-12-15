@@ -1,12 +1,9 @@
-<x-layout title="ABAC Policy Settings" page-title="ABAC Policy Settings">
-    <x-page-header
-        title="ABAC Policy Settings"
-        subtitle="Configure environment, duty status, and clinical privacy enforcement evaluated by AbacService."
-    />
+<x-layout title="Access Policies" page-title="Access Policies">
+    <x-page-header title="Access Policies" />
 
     <div class="row g-4">
         <div class="col-12 col-lg-8">
-            <x-card title="Active Policy Rules" subtitle="Changes take effect immediately across all Laravel Policies and ABAC middleware">
+            <x-card title="Policy Rules">
                 <form method="POST" action="{{ route('admin.abac-settings.update') }}">
                     @csrf
                     @method('PATCH')
@@ -140,7 +137,7 @@
         </div>
 
         <div class="col-12 col-lg-4">
-            <x-card title="Policy Summary" subtitle="Evaluated attributes">
+            <x-card title="Evaluated Rules">
                 <ul class="list-unstyled small mb-0 d-grid gap-2">
                     <li><i class="bi bi-person-badge text-primary me-2"></i><strong>User:</strong> role, assigned_station, duty_status, is_active</li>
                     <li><i class="bi bi-file-earmark-lock text-primary me-2"></i><strong>Record:</strong> model type, sensitivity</li>

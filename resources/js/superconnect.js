@@ -397,6 +397,8 @@ function statusBadgeClass(status) {
             return 'sc-status-in-progress';
         case 'completed':
             return 'sc-status-completed';
+        case 'eloped':
+            return 'sc-status-eloped';
         default:
             return 'sc-status-waiting';
     }
